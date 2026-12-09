@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-enum-helper` will be documented in this file.
 
+## v2.2.1 - 2026-12-09
+
+Fix `enum:annotate`: class constants of an enum no longer produce a `@method` tag. Only cases are annotated.
+
+**Full Changelog**: https://github.com/datomatic/laravel-enum-helper/compare/v2.2.0...v2.2.1
+
 ## v2.2.0 - 2026-11-20
 
 Adds PHP 8.6 support (CI now runs on PHP 8.6).
@@ -65,7 +71,7 @@ Laravel 10 support
 After migrating several projects with my fellow @RobertoNegro and listening to different opinions we have decided to simplify the package. From now on, I will consider a pure enum as a StringBackedEnum with names as values, so all ***AsSelect() methods will be replaced by ***ByValue() methods.
 
 - added definition of `description()`, `descriptions()`, `descriptionsByName()`, `descriptionsByValue()` to improve code completion and static analysis
-- removed all methods `***AsSelect()
+- removed all methods \`***AsSelect()
 - removed `NotBackedEnum` exception
 - added support on `***ByValue()` methods also for pure enum using name instead value
 - merged version number with datomatic/enum-helper
