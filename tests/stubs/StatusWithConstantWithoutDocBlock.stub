@@ -1,0 +1,16 @@
+<?php
+
+namespace Datomatic\LaravelEnumHelper\Tests\Support\WithoutDocBlockEnums;
+
+use Datomatic\LaravelEnumHelper\LaravelEnumHelper;
+
+enum StatusWithConstantWithoutDocBlock: int
+{
+    use LaravelEnumHelper;
+
+    public const string StartDate = '2027-01-01';
+
+    case PENDING = 1;
+
+    case NO_RESPONSE = 2;
+}

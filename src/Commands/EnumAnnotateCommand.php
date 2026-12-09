@@ -15,6 +15,7 @@ use Laminas\Code\Generator\DocBlock\Tag\TagInterface;
 use Laminas\Code\Generator\DocBlockGenerator;
 use Laminas\Code\Reflection\DocBlockReflection;
 use ReflectionEnum;
+use ReflectionEnumUnitCase;
 use ReflectionException;
 use UnitEnum;
 
@@ -194,17 +195,18 @@ class EnumAnnotateCommand extends Command
         ?DocBlockGenerator $originalDocblock,
         ReflectionEnum $reflectionEnum
     ): array {
-        $constants = $reflectionEnum->getConstants();
-        $constantKeys = array_keys($constants);
+        $constantKeys = array_map(
+            static fn (ReflectionEnumUnitCase $case): string => $case->getName(),
+            $reflectionEnum->getCases()
+        );
 
         $tags = array_map(
-            static fn (mixed $value, string $constantName): MethodTag => new MethodTag(
+            static fn (string $constantName): MethodTag => new MethodTag(
                 (new Convert($constantName))->toCamel(),
                 $reflectionEnum->getBackingType()?->getName() === 'int' ? ['int'] : ['string'],
                 null,
                 true
             ),
-            $constants,
             $constantKeys,
         );
 

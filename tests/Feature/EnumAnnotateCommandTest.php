@@ -31,6 +31,10 @@ beforeEach(function () {
         __DIR__.'/../stubs/StatusWithoutMethodTagDocBlock.stub',
         $this->withoutDocBlockEnumsFolder.'/StatusWithoutMethodTagDocBlock.php'
     );
+    copy(
+        __DIR__.'/../stubs/StatusWithConstantWithoutDocBlock.stub',
+        $this->withoutDocBlockEnumsFolder.'/StatusWithConstantWithoutDocBlock.php'
+    );
 });
 
 /**
@@ -38,13 +42,8 @@ beforeEach(function () {
  */
 function unlinkAllPhpFiles(string $folder): void
 {
-    try {
-        unlink($folder.'/DoesntUseEnumHelperTrait.php');
-        unlink($folder.'/StatusWithoutDocBlock.php');
-        unlink($folder.'/StatusIntWithoutDocBlock.php');
-        unlink($folder.'/StatusStringWithoutDocBlock.php');
-        unlink($folder.'/StatusWithoutMethodTagDocBlock.php');
-    } catch (\Exception) {
+    foreach (glob($folder.'/*.php') ?: [] as $file) {
+        unlink($file);
     }
 }
 
@@ -137,4 +136,13 @@ it('can be failed with without any argument or option with empty app enums folde
 it('can be failed with empty folder', function () {
     unlinkAllPhpFiles($this->withoutDocBlockEnumsFolder);
     $this->artisan("enum:annotate --folder={$this->withoutDocBlockEnumsFolder}")->assertFailed();
+});
+
+it('does not annotate class constants as methods', function () {
+    $this->artisan("enum:annotate --folder={$this->withoutDocBlockEnumsFolder} Datomatic\\\\LaravelEnumHelper\\\\Tests\\\\Support\\\\WithoutDocBlockEnums\\\\StatusWithConstantWithoutDocBlock")
+        ->assertSuccessful();
+    $contents = file_get_contents($this->withoutDocBlockEnumsFolder.'/StatusWithConstantWithoutDocBlock.php');
+    $this->assertEquals(1, substr_count($contents, '@method static int pending()'));
+    $this->assertEquals(1, substr_count($contents, '@method static int noResponse()'));
+    $this->assertEquals(0, substr_count($contents, 'startDate'));
 });
